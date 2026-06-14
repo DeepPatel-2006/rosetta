@@ -1,0 +1,9 @@
+pydantic>=2.6
+pyyaml>=6.0
+playwright>=1.44
+anthropic>=0.40
+mcp>=1.0
+# dev / tests
+pytest>=8.0
+pytest-asyncio>=0.23
+beautifulsoup4>=4.12

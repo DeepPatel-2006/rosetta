@@ -1,0 +1,79 @@
+# The Action Registry — the authoritative controlled vocabulary.
+#
+# This file is the SOURCE OF TRUTH for canonical action names and their I/O
+# contracts. Site profiles may only reference actions defined here. New actions
+# are minted ONLY by adding an entry below (the Profiler proposes additions into
+# a separate review queue; it never edits this file silently).
+#
+# Each action defines an `input` and `output` JSON-schema-like spec. Fields are
+# typed; a trailing `?` on a field name marks it optional.
+version: 1
+actions:
+  search:
+    description: Free-text search over a site's catalog/content.
+    input:
+      query: {type: str}
+      limit?: {type: int}
+    output:
+      results:
+        type: list
+        item:
+          id: {type: str}
+          title: {type: str}
+          url: {type: str}
+          snippet?: {type: str}
+
+  lookup_item:
+    description: Fetch a single item by its identifier (often a product URL or id).
+    input:
+      item_id: {type: str}
+    output:
+      item:
+        type: obj
+        fields:
+          id: {type: str}
+          title: {type: str}
+          price?: {type: str}
+          url: {type: str}
+          attributes: {type: dict}
+
+  list_items:
+    description: List items, optionally within a category and page.
+    input:
+      category?: {type: str}
+      page?: {type: int}
+    output:
+      items:
+        type: list
+        item:
+          id: {type: str}
+          title: {type: str}
+          url: {type: str}
+      next_page?: {type: int}
+
+  get_details:
+    description: Fetch the full text/details of a single page by URL.
+    input:
+      url: {type: str}
+    output:
+      title: {type: str}
+      text: {type: str}
+      metadata: {type: dict}
+
+  add_to_cart:
+    description: Add an item to the cart.
+    input:
+      item_id: {type: str}
+      qty?: {type: int}
+    output:
+      ok: {type: bool}
+      cart_count?: {type: int}
+
+  submit_form:
+    description: Submit a named form with a set of fields.
+    input:
+      form: {type: str}
+      fields: {type: dict}
+    output:
+      ok: {type: bool}
+      confirmation?: {type: str}
