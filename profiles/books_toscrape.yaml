@@ -1,0 +1,67 @@
+site: books_toscrape
+base_url: https://books.toscrape.com
+notes:
+  search: "Demo site has no search box; emulated via the catalogue listing."
+  lookup_item: "item_id is the absolute product URL on this site."
+actions:
+  search:
+    workflow:
+      - navigate: "{{base_url}}/catalogue/page-1.html"
+      - extract:
+          selector: "article.product_pod"
+          mode: list
+          limit: "{{limit}}"
+          fields:
+            id: "h3 a@href|abs"
+            title: "h3 a@title"
+            url: "h3 a@href|abs"
+      - transform:
+          results: "$.items"
+
+  list_items:
+    workflow:
+      - navigate: "{{base_url}}/catalogue/page-1.html"
+      - extract:
+          selector: "article.product_pod"
+          mode: list
+          fields:
+            id: "h3 a@href"
+            title: "h3 a@title"
+            url: "h3 a@href"
+      - transform:
+          items: "$.items"
+
+  lookup_item:
+    workflow:
+      - navigate: "{{item_id}}"
+      - extract:
+          selector: ".product_main"
+          mode: single
+          fields:
+            title: "h1"
+            price: "p.price_color"
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            price: "$.price"
+            url: "{{item_id}}"
+            attributes: {}
+
+  get_details:
+    workflow:
+      - navigate: "{{url}}"
+      - extract:
+          selector: ".product_main"
+          mode: single
+          fields:
+            title: "h1"
+      - extract:
+          selector: "#product_description ~ p"
+          mode: single
+          fields:
+            text: ""
+      - transform:
+          title: "$.title"
+          text: "$.text"
+          metadata: {}
