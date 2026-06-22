@@ -1,0 +1,63 @@
+site: quotes_toscrape
+base_url: https://quotes.toscrape.com
+notes:
+  search: "No search box; emulated via the paginated quote listing."
+  lookup_item: "item_id is an author page URL on this site."
+actions:
+  search:
+    workflow:
+      - navigate: "{{base_url}}/page/1/"
+      - extract:
+          selector: "div.quote"
+          mode: list
+          fields:
+            id: "span.text"
+            title: "span.text"
+            url: "a@href"
+            snippet: "small.author"
+      - transform:
+          results: "$.items"
+
+  list_items:
+    workflow:
+      - navigate: "{{base_url}}/page/1/"
+      - extract:
+          selector: "div.quote"
+          mode: list
+          fields:
+            id: "span.text"
+            title: "span.text"
+            url: "a@href"
+      - transform:
+          items: "$.items"
+
+  lookup_item:
+    workflow:
+      - navigate: "{{item_id}}"
+      - extract:
+          selector: ".author-details"
+          mode: single
+          fields:
+            title: "h3.author-title"
+            price: "span.author-born-date"
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            price: "$.price"
+            url: "{{item_id}}"
+            attributes: {}
+
+  get_details:
+    workflow:
+      - navigate: "{{url}}"
+      - extract:
+          selector: ".author-details"
+          mode: single
+          fields:
+            title: "h3.author-title"
+            text: ".author-description"
+      - transform:
+          title: "$.title"
+          text: "$.text"
+          metadata: {}

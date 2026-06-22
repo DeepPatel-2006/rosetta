@@ -1,0 +1,59 @@
+site: wikipedia
+base_url: https://en.wikipedia.org
+notes:
+  search: "Uses the fulltext search results page so a result list is always returned."
+  get_details: "url is any article URL; returns the lead paragraph."
+  lookup_item: "item_id is an article URL."
+actions:
+  search:
+    workflow:
+      - navigate: "{{base_url}}/w/index.php?search={{query}}&fulltext=1&ns0=1"
+      - extract:
+          selector: "li.mw-search-result"
+          mode: list
+          limit: "{{limit}}"
+          fields:
+            id: ".mw-search-result-heading a@href|abs"
+            title: ".mw-search-result-heading a"
+            url: ".mw-search-result-heading a@href|abs"
+            snippet: ".searchresult|collapse"
+      - transform:
+          results: "$.items"
+
+  get_details:
+    workflow:
+      - navigate: "{{url}}"
+      - extract:
+          selector: "#mw-content-text .mw-parser-output"
+          mode: single
+          fields:
+            title: ""
+      - extract:
+          selector: "#firstHeading"
+          mode: single
+          fields:
+            heading: ""
+      - extract:
+          selector: "#mw-content-text .mw-parser-output > p:has(b)"
+          mode: single
+          fields:
+            text: ""
+      - transform:
+          title: "$.heading"
+          text: "$.text"
+          metadata: {}
+
+  lookup_item:
+    workflow:
+      - navigate: "{{item_id}}"
+      - extract:
+          selector: "#firstHeading"
+          mode: single
+          fields:
+            title: ""
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            url: "{{item_id}}"
+            attributes: {}
