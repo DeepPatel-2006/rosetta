@@ -1,0 +1,35 @@
+site: openlibrary
+base_url: https://openlibrary.org
+notes:
+  search: "Served via the Open Library JSON API (search.json), not the browser."
+  lookup_item: "item_id is a work key like /works/OL45883W."
+actions:
+  search:
+    workflow:
+      - api_call:
+          url: "{{base_url}}/search.json"
+          query:
+            q: "{{query}}"
+            limit: "{{limit}}"
+          result_path: "docs"
+          mode: list
+          fields:
+            id: "key"
+            title: "title"
+            url: "key|abs"
+      - transform:
+          results: "$.items"
+
+  lookup_item:
+    workflow:
+      - api_call:
+          url: "{{base_url}}{{item_id}}.json"
+          mode: single
+          fields:
+            title: "title"
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            url: "{{base_url}}{{item_id}}"
+            attributes: {}

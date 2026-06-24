@@ -1,0 +1,45 @@
+site: tmdb
+base_url: https://www.themoviedb.org
+notes:
+  search: "Movie search via the official TMDB API. Requires a key: set TMDB_TOKEN
+    (a v4 Bearer read token) in the environment. Without it the call is omitted
+    and the API returns 401."
+  lookup_item: "item_id is a TMDB movie id."
+actions:
+  search:
+    workflow:
+      - api_call:
+          url: "https://api.themoviedb.org/3/search/movie"
+          headers:
+            Authorization: "Bearer {{env.TMDB_TOKEN}}"
+          query:
+            query: "{{query}}"
+          result_path: "results"
+          mode: list
+          fields:
+            id: "id"
+            title: "title"
+            url: "id"
+            snippet: "overview"
+      - transform:
+          results: "$.items"
+
+  lookup_item:
+    workflow:
+      - api_call:
+          url: "https://api.themoviedb.org/3/movie/{{item_id}}"
+          headers:
+            Authorization: "Bearer {{env.TMDB_TOKEN}}"
+          mode: single
+          fields:
+            title: "title"
+            score: "vote_average"
+            release: "release_date"
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            url: "{{base_url}}/movie/{{item_id}}"
+            attributes:
+              score: "$.score"
+              release: "$.release"

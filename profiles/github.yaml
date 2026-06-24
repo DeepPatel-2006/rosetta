@@ -1,0 +1,43 @@
+site: github
+base_url: https://github.com
+notes:
+  search: "Served via the official GitHub REST API (api.github.com), not the browser."
+  lookup_item: "item_id is 'owner/repo'; returns repo info incl. star count in attributes."
+actions:
+  search:
+    workflow:
+      - api_call:
+          url: "https://api.github.com/search/repositories"
+          headers:
+            Authorization: "Bearer {{env.GITHUB_TOKEN}}"   # optional; omitted if unset
+          query:
+            q: "{{query}}"
+            per_page: "{{limit}}"
+          result_path: "items"
+          mode: list
+          fields:
+            id: "id"
+            title: "full_name"
+            url: "html_url"
+            snippet: "description"
+      - transform:
+          results: "$.items"
+
+  lookup_item:
+    workflow:
+      - api_call:
+          url: "https://api.github.com/repos/{{item_id}}"
+          mode: single
+          fields:
+            title: "full_name"
+            url: "html_url"
+            stars: "stargazers_count"
+            language: "language"
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            url: "$.url"
+            attributes:
+              stars: "$.stars"
+              language: "$.language"
