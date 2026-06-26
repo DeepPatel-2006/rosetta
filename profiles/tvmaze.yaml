@@ -1,0 +1,40 @@
+site: tvmaze
+base_url: https://www.tvmaze.com
+notes:
+  search: "TV show search via the public TVmaze API."
+  lookup_item: "item_id is a TVmaze show id."
+actions:
+  search:
+    workflow:
+      - api_call:
+          url: "https://api.tvmaze.com/search/shows"
+          query:
+            q: "{{query}}"
+          mode: list
+          limit: "{{limit}}"
+          fields:
+            id: "show.id"
+            title: "show.name"
+            url: "show.url"
+            snippet: "show.summary|collapse"
+      - transform:
+          results: "$.items"
+
+  lookup_item:
+    workflow:
+      - api_call:
+          url: "https://api.tvmaze.com/shows/{{item_id}}"
+          mode: single
+          fields:
+            title: "name"
+            url: "url"
+            premiered: "premiered"
+            rating: "rating.average"
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            url: "$.url"
+            attributes:
+              premiered: "$.premiered"
+              rating: "$.rating"

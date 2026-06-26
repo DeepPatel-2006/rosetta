@@ -1,0 +1,65 @@
+site: opgg
+base_url: https://www.op.gg
+notes:
+  list_items: "Lists all LoL champions from the champions index."
+  lookup_item: "item_id is a champion build URL, e.g. /lol/champions/aatrox/build."
+  get_details: "url is a champion build page; returns the build heading."
+actions:
+  list_items:
+    workflow:
+      - navigate: "{{base_url}}/lol/champions"
+      - wait_for:
+          selector: "a.flex.flex-col"
+      - extract:
+          selector: "a.flex.flex-col"
+          mode: list
+          fields:
+            id: "@href"
+            title: "span"
+            url: "@href|abs"
+      - transform:
+          items: "$.items"
+
+  lookup_item:
+    workflow:
+      - navigate: "{{base_url}}{{item_id}}"
+      - wait_for:
+          selector: "em:has-text('Win rate') + b"
+      - extract:
+          selector: "h1"
+          mode: single
+          fields:
+            title: "|firstline"
+      - extract:
+          selector: "em:has-text('Win rate') + b"
+          mode: single
+          fields:
+            win_rate: "|trim"
+      - extract:
+          selector: "em:has-text('Pick rate') + b"
+          mode: single
+          fields:
+            pick_rate: "|trim"
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            url: "{{base_url}}{{item_id}}"
+            attributes:
+              win_rate: "$.win_rate"
+              pick_rate: "$.pick_rate"
+
+  get_details:
+    workflow:
+      - navigate: "{{url}}"
+      - wait_for:
+          selector: "h1"
+      - extract:
+          selector: "h1"
+          mode: single
+          fields:
+            title: ""
+      - transform:
+          title: "$.title"
+          text: "$.title"
+          metadata: {}

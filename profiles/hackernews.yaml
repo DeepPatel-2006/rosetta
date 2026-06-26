@@ -1,0 +1,59 @@
+site: hackernews
+base_url: https://news.ycombinator.com
+notes:
+  list_items: "Front-page stories. Each item's url is the linked article; its id is the HN story id."
+  get_details: "url is an HN discussion page (item?id=...); returns the title and top comment."
+actions:
+  list_items:
+    workflow:
+      - navigate: "{{base_url}}/news"
+      - wait_for:
+          selector: "tr.athing"
+      - extract:
+          selector: "tr.athing"
+          mode: list
+          limit: "{{limit}}"
+          fields:
+            id: "@id"
+            title: "span.titleline a"
+            url: "span.titleline a@href|abs"
+      - transform:
+          items: "$.items"
+
+  get_details:
+    workflow:
+      - navigate: "{{url}}"
+      - wait_for:
+          selector: "span.titleline a"
+      - extract:
+          selector: ".fatitem"
+          mode: single
+          fields:
+            title: "span.titleline a"
+      - extract:
+          selector: ".comment-tree .commtext"
+          mode: single
+          fields:
+            text: "|collapse"
+      - transform:
+          title: "$.title"
+          text: "$.text"
+          metadata: {}
+
+  lookup_item:
+    workflow:
+      - navigate: "{{base_url}}/item?id={{item_id}}"
+      - wait_for:
+          selector: "span.titleline a"
+      - extract:
+          selector: ".fatitem"
+          mode: single
+          fields:
+            title: "span.titleline a"
+            url: "span.titleline a@href|abs"
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            url: "$.url"
+            attributes: {}

@@ -1,0 +1,25 @@
+site: dictionary
+base_url: https://dictionaryapi.dev
+notes:
+  lookup_item: "item_id is an English word; returns its first definition via the free Dictionary API."
+actions:
+  lookup_item:
+    workflow:
+      - api_call:
+          url: "https://api.dictionaryapi.dev/api/v2/entries/en/{{item_id}}"
+          result_path: "0"
+          mode: single
+          fields:
+            title: "word"
+            phonetic: "phonetic"
+            definition: "meanings.0.definitions.0.definition"
+            part_of_speech: "meanings.0.partOfSpeech"
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            url: "https://en.wiktionary.org/wiki/{{item_id}}"
+            attributes:
+              phonetic: "$.phonetic"
+              part_of_speech: "$.part_of_speech"
+              definition: "$.definition"

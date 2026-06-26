@@ -1,0 +1,22 @@
+site: itunes
+base_url: https://www.apple.com
+notes:
+  search: "Music/track search via Apple's public iTunes Search API (no key)."
+actions:
+  search:
+    workflow:
+      - api_call:
+          url: "https://itunes.apple.com/search"
+          query:
+            term: "{{query}}"
+            entity: "song"
+            limit: "{{limit}}"
+          result_path: "results"
+          mode: list
+          fields:
+            id: "trackId"
+            title: "trackName"
+            url: "trackViewUrl"
+            snippet: "artistName"
+      - transform:
+          results: "$.items"

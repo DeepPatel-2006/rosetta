@@ -1,0 +1,42 @@
+site: jikan
+base_url: https://myanimelist.net
+notes:
+  search: "Anime search via the public Jikan API (MyAnimeList, no key)."
+  lookup_item: "item_id is a MyAnimeList anime id."
+actions:
+  search:
+    workflow:
+      - api_call:
+          url: "https://api.jikan.moe/v4/anime"
+          query:
+            q: "{{query}}"
+            limit: "{{limit}}"
+          result_path: "data"
+          mode: list
+          fields:
+            id: "mal_id"
+            title: "title"
+            url: "url"
+            snippet: "synopsis|collapse"
+      - transform:
+          results: "$.items"
+
+  lookup_item:
+    workflow:
+      - api_call:
+          url: "https://api.jikan.moe/v4/anime/{{item_id}}"
+          result_path: "data"
+          mode: single
+          fields:
+            title: "title"
+            url: "url"
+            score: "score"
+            episodes: "episodes"
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            url: "$.url"
+            attributes:
+              score: "$.score"
+              episodes: "$.episodes"

@@ -1,0 +1,66 @@
+site: arxiv
+base_url: https://arxiv.org
+notes:
+  search: "Drives the real arXiv search box: types the query, presses Enter, then extracts the results list."
+  get_details: "url is an arXiv abstract page (/abs/...); returns title and abstract."
+  lookup_item: "item_id is an arXiv abstract URL."
+actions:
+  search:
+    workflow:
+      - navigate: "{{base_url}}/"
+      - fill:
+          selector: "input[name=query]"
+          value: "{{query}}"
+      - press:
+          selector: "input[name=query]"
+          key: "Enter"
+      - wait_for:
+          selector: "li.arxiv-result"
+      - extract:
+          selector: "li.arxiv-result"
+          mode: list
+          limit: "{{limit}}"
+          fields:
+            id: "p.list-title a@href"
+            title: "p.title|collapse"
+            url: "p.list-title a@href|abs"
+            snippet: "span.abstract-short|collapse"
+      - transform:
+          results: "$.items"
+
+  get_details:
+    workflow:
+      - navigate: "{{url}}"
+      - wait_for:
+          selector: "h1.title"
+      - extract:
+          selector: "h1.title"
+          mode: single
+          fields:
+            title: "|collapse"
+      - extract:
+          selector: "blockquote.abstract"
+          mode: single
+          fields:
+            text: "|collapse"
+      - transform:
+          title: "$.title"
+          text: "$.text"
+          metadata: {}
+
+  lookup_item:
+    workflow:
+      - navigate: "{{item_id}}"
+      - wait_for:
+          selector: "h1.title"
+      - extract:
+          selector: "h1.title"
+          mode: single
+          fields:
+            title: "|collapse"
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            url: "{{item_id}}"
+            attributes: {}

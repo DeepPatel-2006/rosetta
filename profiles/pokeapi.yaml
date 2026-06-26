@@ -1,0 +1,39 @@
+site: pokeapi
+base_url: https://pokeapi.co
+notes:
+  list_items: "Lists Pokemon via the public PokeAPI."
+  lookup_item: "item_id is a Pokemon name or id."
+actions:
+  list_items:
+    workflow:
+      - api_call:
+          url: "https://pokeapi.co/api/v2/pokemon"
+          query:
+            limit: "20"
+            offset: "{{page}}"
+          result_path: "results"
+          mode: list
+          fields:
+            id: "name"
+            title: "name"
+            url: "url"
+      - transform:
+          items: "$.items"
+
+  lookup_item:
+    workflow:
+      - api_call:
+          url: "https://pokeapi.co/api/v2/pokemon/{{item_id}}"
+          mode: single
+          fields:
+            title: "name"
+            height: "height"
+            weight: "weight"
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            url: "{{base_url}}/api/v2/pokemon/{{item_id}}"
+            attributes:
+              height: "$.height"
+              weight: "$.weight"

@@ -1,0 +1,20 @@
+site: artic
+base_url: https://www.artic.edu
+notes:
+  search: "Search the Art Institute of Chicago collection via its public API."
+actions:
+  search:
+    workflow:
+      - api_call:
+          url: "https://api.artic.edu/api/v1/artworks/search"
+          query:
+            q: "{{query}}"
+          result_path: "data"
+          mode: list
+          limit: "{{limit}}"
+          fields:
+            id: "id"
+            title: "title"
+            url: "api_link"
+      - transform:
+          results: "$.items"
