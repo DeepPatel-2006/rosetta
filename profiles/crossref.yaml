@@ -1,0 +1,19 @@
+site: crossref
+base_url: https://www.crossref.org
+actions:
+  search:
+    workflow:
+    - api_call:
+        url: https://api.crossref.org/works
+        mode: list
+        fields:
+          id: DOI
+          title: title.0
+          url: URL
+        query:
+          query: '{{query}}'
+          rows: '{{limit}}'
+        result_path: message.items
+        limit: '{{limit}}'
+    - transform:
+        results: $.items

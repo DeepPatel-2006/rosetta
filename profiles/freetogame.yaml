@@ -1,0 +1,14 @@
+site: freetogame
+base_url: https://www.freetogame.com
+actions:
+  list_items:
+    workflow:
+    - api_call:
+        url: https://www.freetogame.com/api/games
+        mode: list
+        fields:
+          id: id
+          title: title
+          url: game_url
+    - transform:
+        items: $.items

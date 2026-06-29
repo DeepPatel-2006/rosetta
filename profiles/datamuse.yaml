@@ -1,0 +1,18 @@
+site: datamuse
+base_url: https://www.datamuse.com
+actions:
+  search:
+    workflow:
+    - api_call:
+        url: https://api.datamuse.com/words
+        mode: list
+        fields:
+          id: word
+          title: word
+          url: word
+        query:
+          ml: '{{query}}'
+          max: '{{limit}}'
+        limit: '{{limit}}'
+    - transform:
+        results: $.items

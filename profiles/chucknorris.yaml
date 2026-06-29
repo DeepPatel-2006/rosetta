@@ -1,0 +1,18 @@
+site: chucknorris
+base_url: https://api.chucknorris.io
+actions:
+  search:
+    workflow:
+    - api_call:
+        url: https://api.chucknorris.io/jokes/search
+        mode: list
+        fields:
+          id: id
+          title: value|collapse
+          url: url
+        query:
+          query: '{{query}}'
+        result_path: result
+        limit: '{{limit}}'
+    - transform:
+        results: $.items

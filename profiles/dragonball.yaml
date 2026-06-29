@@ -1,0 +1,17 @@
+site: dragonball
+base_url: https://dragonball-api.com
+actions:
+  search:
+    workflow:
+    - api_call:
+        url: https://dragonball-api.com/api/characters
+        mode: list
+        fields:
+          id: id
+          title: name
+          url: image
+        query:
+          name: '{{query}}'
+        limit: '{{limit}}'
+    - transform:
+        results: $.items

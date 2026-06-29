@@ -1,0 +1,18 @@
+site: cocktaildb
+base_url: https://www.thecocktaildb.com
+actions:
+  search:
+    workflow:
+    - api_call:
+        url: https://www.thecocktaildb.com/api/json/v1/1/search.php
+        mode: list
+        fields:
+          id: idDrink
+          title: strDrink
+          url: strDrinkThumb
+        query:
+          s: '{{query}}'
+        result_path: drinks
+        limit: '{{limit}}'
+    - transform:
+        results: $.items

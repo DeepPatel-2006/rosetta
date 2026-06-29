@@ -1,0 +1,14 @@
+site: ghibli
+base_url: https://ghibliapi.vercel.app
+actions:
+  list_items:
+    workflow:
+    - api_call:
+        url: https://ghibliapi.vercel.app/films
+        mode: list
+        fields:
+          id: id
+          title: title
+          url: url
+    - transform:
+        items: $.items

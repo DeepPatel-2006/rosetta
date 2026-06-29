@@ -1,0 +1,17 @@
+site: universities
+base_url: http://universities.hipolabs.com
+actions:
+  search:
+    workflow:
+    - api_call:
+        url: http://universities.hipolabs.com/search
+        mode: list
+        fields:
+          id: name
+          title: name
+          url: web_pages.0
+        query:
+          name: '{{query}}'
+        limit: '{{limit}}'
+    - transform:
+        results: $.items

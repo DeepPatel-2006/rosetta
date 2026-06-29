@@ -1,0 +1,19 @@
+site: deezer
+base_url: https://www.deezer.com
+actions:
+  search:
+    workflow:
+    - api_call:
+        url: https://api.deezer.com/search
+        mode: list
+        fields:
+          id: id
+          title: title
+          url: link
+          snippet: artist.name
+        query:
+          q: '{{query}}'
+        result_path: data
+        limit: '{{limit}}'
+    - transform:
+        results: $.items

@@ -1,0 +1,20 @@
+site: openfoodfacts
+base_url: https://world.openfoodfacts.org
+actions:
+  search:
+    workflow:
+    - api_call:
+        url: https://world.openfoodfacts.org/cgi/search.pl
+        mode: list
+        fields:
+          id: code
+          title: product_name
+          url: url
+        query:
+          search_terms: '{{query}}'
+          json: '1'
+          page_size: '{{limit}}'
+        result_path: products
+        limit: '{{limit}}'
+    - transform:
+        results: $.items

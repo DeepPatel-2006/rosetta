@@ -1,0 +1,22 @@
+site: wikidata
+base_url: https://www.wikidata.org
+actions:
+  search:
+    workflow:
+    - api_call:
+        url: https://www.wikidata.org/w/api.php
+        mode: list
+        fields:
+          id: id
+          title: label
+          url: concepturi
+          snippet: description
+        query:
+          action: wbsearchentities
+          search: '{{query}}'
+          language: en
+          format: json
+        result_path: search
+        limit: '{{limit}}'
+    - transform:
+        results: $.items

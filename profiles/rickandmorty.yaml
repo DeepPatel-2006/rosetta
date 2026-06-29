@@ -1,0 +1,19 @@
+site: rickandmorty
+base_url: https://rickandmortyapi.com
+actions:
+  search:
+    workflow:
+    - api_call:
+        url: https://rickandmortyapi.com/api/character/
+        mode: list
+        fields:
+          id: id
+          title: name
+          url: url
+          snippet: species
+        query:
+          name: '{{query}}'
+        result_path: results
+        limit: '{{limit}}'
+    - transform:
+        results: $.items

@@ -1,0 +1,18 @@
+site: cheapshark
+base_url: https://www.cheapshark.com
+actions:
+  search:
+    workflow:
+    - api_call:
+        url: https://www.cheapshark.com/api/1.0/games
+        mode: list
+        fields:
+          id: gameID
+          title: external
+          url: thumb
+        query:
+          title: '{{query}}'
+          limit: '{{limit}}'
+        limit: '{{limit}}'
+    - transform:
+        results: $.items

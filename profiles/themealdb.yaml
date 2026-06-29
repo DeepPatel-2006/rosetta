@@ -1,0 +1,18 @@
+site: themealdb
+base_url: https://www.themealdb.com
+actions:
+  search:
+    workflow:
+    - api_call:
+        url: https://www.themealdb.com/api/json/v1/1/search.php
+        mode: list
+        fields:
+          id: idMeal
+          title: strMeal
+          url: strMealThumb
+        query:
+          s: '{{query}}'
+        result_path: meals
+        limit: '{{limit}}'
+    - transform:
+        results: $.items

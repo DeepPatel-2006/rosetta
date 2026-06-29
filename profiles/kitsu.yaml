@@ -1,0 +1,23 @@
+site: kitsu
+base_url: https://kitsu.io
+notes:
+  search: "Anime search via the Kitsu API (JSON:API; needs the vnd.api+json Accept header)."
+actions:
+  search:
+    workflow:
+      - api_call:
+          url: "https://kitsu.io/api/edge/anime"
+          headers:
+            Accept: "application/vnd.api+json"
+          query:
+            filter[text]: "{{query}}"
+            page[limit]: "{{limit}}"
+          result_path: "data"
+          mode: list
+          fields:
+            id: "id"
+            title: "attributes.canonicalTitle"
+            url: "attributes.slug|prepend:https://kitsu.io/anime/"
+            snippet: "attributes.synopsis|collapse"
+      - transform:
+          results: "$.items"
