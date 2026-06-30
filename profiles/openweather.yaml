@@ -1,0 +1,29 @@
+site: openweather
+base_url: https://openweathermap.org
+notes:
+  auth: "Set OPENWEATHER_API_KEY (free key from openweathermap.org)."
+  lookup_item: "item_id is a city name; returns current weather."
+actions:
+  lookup_item:
+    workflow:
+      - api_call:
+          url: "https://api.openweathermap.org/data/2.5/weather"
+          query:
+            q: "{{item_id}}"
+            units: "metric"
+            appid: "{{env.OPENWEATHER_API_KEY}}"
+          mode: single
+          fields:
+            title: "name"
+            temp_c: "main.temp"
+            conditions: "weather.0.description"
+            humidity: "main.humidity"
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            url: "https://openweathermap.org/find?q={{item_id}}"
+            attributes:
+              temp_c: "$.temp_c"
+              conditions: "$.conditions"
+              humidity: "$.humidity"

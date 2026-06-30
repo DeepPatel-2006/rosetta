@@ -1,0 +1,23 @@
+site: unsplash
+base_url: https://unsplash.com
+notes:
+  auth: "Set UNSPLASH_ACCESS_KEY (Access Key from unsplash.com/developers)."
+  search: "Photo search via the Unsplash API."
+actions:
+  search:
+    workflow:
+      - api_call:
+          url: "https://api.unsplash.com/search/photos"
+          query:
+            query: "{{query}}"
+            per_page: "{{limit}}"
+            client_id: "{{env.UNSPLASH_ACCESS_KEY}}"
+          result_path: "results"
+          mode: list
+          fields:
+            id: "id"
+            title: "alt_description"
+            url: "links.html"
+            snippet: "description"
+      - transform:
+          results: "$.items"

@@ -1,0 +1,22 @@
+site: giphy
+base_url: https://giphy.com
+notes:
+  auth: "Set GIPHY_API_KEY (free key from developers.giphy.com)."
+  search: "GIF search via the Giphy API."
+actions:
+  search:
+    workflow:
+      - api_call:
+          url: "https://api.giphy.com/v1/gifs/search"
+          query:
+            api_key: "{{env.GIPHY_API_KEY}}"
+            q: "{{query}}"
+            limit: "{{limit}}"
+          result_path: "data"
+          mode: list
+          fields:
+            id: "id"
+            title: "title"
+            url: "url"
+      - transform:
+          results: "$.items"

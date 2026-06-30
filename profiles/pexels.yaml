@@ -1,0 +1,24 @@
+site: pexels
+base_url: https://www.pexels.com
+notes:
+  auth: "Set PEXELS_API_KEY (free key from pexels.com/api). Sent as the raw Authorization header (no 'Bearer')."
+  search: "Photo search via the Pexels API."
+actions:
+  search:
+    workflow:
+      - api_call:
+          url: "https://api.pexels.com/v1/search"
+          headers:
+            Authorization: "{{env.PEXELS_API_KEY}}"
+          query:
+            query: "{{query}}"
+            per_page: "{{limit}}"
+          result_path: "photos"
+          mode: list
+          fields:
+            id: "id"
+            title: "alt"
+            url: "url"
+            snippet: "photographer"
+      - transform:
+          results: "$.items"

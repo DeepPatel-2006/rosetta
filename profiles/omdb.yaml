@@ -1,0 +1,46 @@
+site: omdb
+base_url: https://www.imdb.com
+notes:
+  auth: "Set OMDB_API_KEY (free key from omdbapi.com)."
+  search: "Movie/series search via OMDb."
+  lookup_item: "item_id is an IMDb id like tt0133093."
+actions:
+  search:
+    workflow:
+      - api_call:
+          url: "https://www.omdbapi.com/"
+          query:
+            apikey: "{{env.OMDB_API_KEY}}"
+            s: "{{query}}"
+          result_path: "Search"
+          mode: list
+          fields:
+            id: "imdbID"
+            title: "Title"
+            url: "imdbID|prepend:https://www.imdb.com/title/"
+            snippet: "Year"
+      - transform:
+          results: "$.items"
+
+  lookup_item:
+    workflow:
+      - api_call:
+          url: "https://www.omdbapi.com/"
+          query:
+            apikey: "{{env.OMDB_API_KEY}}"
+            i: "{{item_id}}"
+          mode: single
+          fields:
+            title: "Title"
+            year: "Year"
+            rating: "imdbRating"
+            genre: "Genre"
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            url: "https://www.imdb.com/title/{{item_id}}"
+            attributes:
+              year: "$.year"
+              rating: "$.rating"
+              genre: "$.genre"

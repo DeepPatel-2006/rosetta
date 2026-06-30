@@ -1,0 +1,25 @@
+site: youtube
+base_url: https://www.youtube.com
+notes:
+  auth: "Set YOUTUBE_API_KEY (Google Cloud API key with YouTube Data API v3 enabled)."
+  search: "Video search via the YouTube Data API v3."
+actions:
+  search:
+    workflow:
+      - api_call:
+          url: "https://www.googleapis.com/youtube/v3/search"
+          query:
+            part: "snippet"
+            type: "video"
+            q: "{{query}}"
+            maxResults: "{{limit}}"
+            key: "{{env.YOUTUBE_API_KEY}}"
+          result_path: "items"
+          mode: list
+          fields:
+            id: "id.videoId"
+            title: "snippet.title"
+            url: "id.videoId|prepend:https://www.youtube.com/watch?v="
+            snippet: "snippet.description"
+      - transform:
+          results: "$.items"

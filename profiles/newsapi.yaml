@@ -1,0 +1,23 @@
+site: newsapi
+base_url: https://newsapi.org
+notes:
+  auth: "Set NEWSAPI_KEY (free key from newsapi.org)."
+  search: "News article search via NewsAPI /v2/everything."
+actions:
+  search:
+    workflow:
+      - api_call:
+          url: "https://newsapi.org/v2/everything"
+          query:
+            q: "{{query}}"
+            pageSize: "{{limit}}"
+            apiKey: "{{env.NEWSAPI_KEY}}"
+          result_path: "articles"
+          mode: list
+          fields:
+            id: "url"
+            title: "title"
+            url: "url"
+            snippet: "description|collapse"
+      - transform:
+          results: "$.items"

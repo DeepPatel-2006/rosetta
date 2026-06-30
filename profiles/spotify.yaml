@@ -1,0 +1,47 @@
+site: spotify
+base_url: https://open.spotify.com
+notes:
+  auth: "Set SPOTIFY_TOKEN (a Spotify OAuth access token / Bearer token)."
+  search: "Track search via the Spotify Web API."
+  lookup_item: "item_id is a Spotify track id."
+actions:
+  search:
+    workflow:
+      - api_call:
+          url: "https://api.spotify.com/v1/search"
+          headers:
+            Authorization: "Bearer {{env.SPOTIFY_TOKEN}}"
+          query:
+            q: "{{query}}"
+            type: "track"
+            limit: "{{limit}}"
+          result_path: "tracks.items"
+          mode: list
+          fields:
+            id: "id"
+            title: "name"
+            url: "external_urls.spotify"
+            snippet: "artists.0.name"
+      - transform:
+          results: "$.items"
+
+  lookup_item:
+    workflow:
+      - api_call:
+          url: "https://api.spotify.com/v1/tracks/{{item_id}}"
+          headers:
+            Authorization: "Bearer {{env.SPOTIFY_TOKEN}}"
+          mode: single
+          fields:
+            title: "name"
+            url: "external_urls.spotify"
+            artist: "artists.0.name"
+            album: "album.name"
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            url: "$.url"
+            attributes:
+              artist: "$.artist"
+              album: "$.album"

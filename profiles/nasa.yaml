@@ -1,0 +1,25 @@
+site: nasa
+base_url: https://www.nasa.gov
+notes:
+  auth: "Set NASA_API_KEY (free from api.nasa.gov; the literal value DEMO_KEY also works for light use)."
+  lookup_item: "item_id is a date (YYYY-MM-DD) for the Astronomy Picture of the Day."
+actions:
+  lookup_item:
+    workflow:
+      - api_call:
+          url: "https://api.nasa.gov/planetary/apod"
+          query:
+            api_key: "{{env.NASA_API_KEY}}"
+            date: "{{item_id}}"
+          mode: single
+          fields:
+            title: "title"
+            media: "url"
+            explanation: "explanation|collapse"
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            url: "$.media"
+            attributes:
+              explanation: "$.explanation"

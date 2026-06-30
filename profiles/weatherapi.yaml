@@ -1,0 +1,28 @@
+site: weatherapi
+base_url: https://www.weatherapi.com
+notes:
+  auth: "Set WEATHERAPI_KEY (free key from weatherapi.com)."
+  lookup_item: "item_id is a city/location; returns current weather."
+actions:
+  lookup_item:
+    workflow:
+      - api_call:
+          url: "https://api.weatherapi.com/v1/current.json"
+          query:
+            key: "{{env.WEATHERAPI_KEY}}"
+            q: "{{item_id}}"
+          mode: single
+          fields:
+            title: "location.name"
+            temp_c: "current.temp_c"
+            conditions: "current.condition.text"
+            region: "location.region"
+      - transform:
+          item:
+            id: "{{item_id}}"
+            title: "$.title"
+            url: "https://www.weatherapi.com/weather/q/{{item_id}}"
+            attributes:
+              temp_c: "$.temp_c"
+              conditions: "$.conditions"
+              region: "$.region"
